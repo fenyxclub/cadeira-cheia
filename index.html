@@ -50,9 +50,9 @@ nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:65
 </style>
 </head>
 <body>
-<header><h1 id="biz">Cadeira Cheia</h1><div class="sub">Fila de espera e dinheiro recuperado</div></header>
+<header><h1 id="biz">Cadeira Cheia</h1><div class="sub">Fila de espera e estimativa de vagas preenchidas</div></header>
 <main>
-<div id="mem" class="card hide"><b>Modo de teste.</b> Neste visualizador os dados não ficam salvos ao fechar. No app instalado no celular eles ficam.</div>
+<div id="mem" class="card hide"><b>Salvamento desligado.</b> Este navegador não deixou guardar dados (modo privado ou visualizador). Você pode usar, mas ao fechar a lista some. Abra no navegador normal, ou instale o app no celular, para os dados ficarem salvos neste aparelho.</div>
 <section id="v-fila">
   <div class="card">
     <h2>Abriu uma vaga?</h2>
@@ -79,9 +79,9 @@ nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:65
 
 <section id="v-placar" class="hide">
   <div class="card">
-    <h2>Dinheiro recuperado</h2>
+    <h2>Estimativa de valor das vagas</h2>
     <div class="big" id="tot">R$ 0</div>
-    <div class="note">Soma das vagas que você preencheu com a fila.</div>
+    <div class="note">Estimativa: soma do valor das vagas que você marcou como preenchidas. Não é pagamento nem receita confirmada.</div>
     <div class="grid" style="margin-top:12px">
       <div class="kpi"><b id="k-hoje">R$ 0</b><span>Hoje</span></div>
       <div class="kpi"><b id="k-sem">R$ 0</b><span>Últimos 7 dias</span></div>
@@ -90,7 +90,7 @@ nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:65
       <div class="kpi"><b id="k-med">R$ 0</b><span>Média por vaga</span></div>
     </div>
   </div>
-  <div class="card"><div class="row"><button class="p" id="resumo">Copiar resumo para enviar</button></div><p class="note">Copia um texto com o que você recuperou, pronto para colar no WhatsApp.</p></div>
+  <div class="card"><div class="row"><button class="p" id="resumo">Copiar resumo para enviar</button></div><p class="note">Copia um texto com a estimativa de valor das vagas preenchidas, pronto para colar no WhatsApp.</p></div>
   <div class="card"><h2>Histórico</h2><div id="hist"></div></div>
 </section>
 
@@ -210,7 +210,7 @@ $('xadd').onclick=function(){var n=$('xn').value.trim(),v=num($('xv').value);if(
 $('resumo').onclick=function(){
   var now=new Date(),sod=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),h=0,hn=0,w=0,wn=0,m=0,mn=0;
   S.hist.forEach(function(x){if(x.t>=sod){h+=x.valor;hn++}if(x.t>=sod-6*864e5){w+=x.valor;wn++}if(x.t>=new Date(now.getFullYear(),now.getMonth(),1).getTime()){m+=x.valor;mn++}});
-  var t=(S.biz||'Cadeira Cheia')+' - vagas recuperadas pela fila de espera\nHoje: '+money(h)+' ('+hn+' vaga'+(hn===1?'':'s')+')\nÚltimos 7 dias: '+money(w)+' ('+wn+' vaga'+(wn===1?'':'s')+')\nEste mês: '+money(m)+' ('+mn+' vaga'+(mn===1?'':'s')+')';
+  var t=(S.biz||'Cadeira Cheia')+' - estimativa de valor das vagas preenchidas pela fila\nHoje: '+money(h)+' ('+hn+' vaga'+(hn===1?'':'s')+')\nÚltimos 7 dias: '+money(w)+' ('+wn+' vaga'+(wn===1?'':'s')+')\nEste mês: '+money(m)+' ('+mn+' vaga'+(mn===1?'':'s')+')';
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Resumo copiado')},function(){prompt('Copie este texto',t)})}else{prompt('Copie este texto',t)}};
 function updPrev(){var t=$('sm').value.trim()||DEF.msg;$('prev').textContent='Prévia: '+fill(t,{nome:'Maria',hora:$('vh').value.trim()||'14:00',negocio:$('sn').value.trim()||'seu negócio'})}
 $('save').onclick=function(){S.biz=$('sn').value.trim();S.vaga=$('sv').value.trim();S.msg=$('sm').value.trim()||DEF.msg;save();render();updPrev();toast('Salvo');};
