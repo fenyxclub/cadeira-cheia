@@ -139,7 +139,7 @@ function num(s){var v=parseFloat(String(s).replace(/\./g,'').replace(',','.'));r
 function phone(p){var d=String(p).replace(/\D/g,'');if(d.indexOf('55')===0&&d.length>=12)return d;return d.length>=10&&d.length<=11?'55'+d:''}
 function toast(t){var e=$('toast');e.textContent=t;e.className='on';setTimeout(function(){e.className=''},2200)}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function fill(tpl,o){return tpl.replace(/\{nome\}/g,o.nome).replace(/\{hora\}/g,o.hora||'hoje').replace(/\{negocio\}/g,o.negocio)}
+function fill(tpl,o){if(!o.hora)tpl=tpl.replace(/\s+(às|as|a partir das)\s+\{hora\}/gi,'');if(o.negocio==='nosso espaço'||!o.negocio)tpl=tpl.replace(/\{negocio\} aqui/g,'Passando aqui do nosso espaço');return tpl.replace(/\{nome\}/g,o.nome).replace(/\{hora\}/g,o.hora||'hoje').replace(/\{negocio\}/g,o.negocio)}
 
 function render(){
   $('biz').textContent=S.biz||'Cadeira Cheia';
