@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0F1419">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Cadeira Cheia</title>
+<style>
+:root{--bg:#161D24;--deep:#0F1419;--card:#212C36;--wash:#2A3742;--line:#35434F;--ink:#E8ECEE;--soft:#A7B2BA;--t:#19B5A5;--on:#0B2E2A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--deep);padding:max(16px,env(safe-area-inset-top)) 18px 18px;border-radius:0 0 24px 24px}
+h1{margin:0;font-size:26px;font-weight:650}
+.sub{color:var(--soft);font-size:14px;margin-top:2px}
+main{padding:16px 16px 90px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--t);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px;font-weight:600}
+label{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--t);outline-offset:0}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:11px 14px;border:1px solid var(--soft);background:transparent;color:var(--ink);min-height:44px}
+button.p{background:var(--t);border-color:var(--t);color:var(--on);font-weight:650}
+button.s{padding:8px 10px;min-height:38px;font-size:14px}
+button.g{border-color:var(--line);color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:34px;font-weight:700;color:var(--t);line-height:1.1}
+.kpi{background:var(--wash);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:12px;color:var(--soft)}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+.q .n{font-weight:650}
+.q .m{color:var(--soft);font-size:14px}
+.tag{display:inline-block;font-size:12px;color:var(--t);border:1px solid var(--t);border-radius:99px;padding:1px 8px;margin-left:6px}
+.empty{color:var(--soft);padding:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px max(10px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+nav button{border:0;min-height:48px;color:var(--soft);background:none;border-radius:14px}
+nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:650}
+.hide{display:none}
+.note{font-size:13px;color:var(--soft)}
+.q.first{border-color:var(--t)}
+.badge{background:var(--t);color:var(--on);font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--t);color:var(--on);padding:10px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1 id="biz">Cadeira Cheia</h1><div class="sub">Fila de espera e estimativa de vagas preenchidas</div></header>
+<main>
+<div id="exb" class="card hide"><b>Exemplo com dados fictícios.</b> Nada aqui é seu. Pode mexer à vontade.<div class="row" style="margin-top:8px"><button class="p s" id="exout">Sair do exemplo e começar o meu</button></div></div>
+<div id="wel" class="card hide"><h2>Bem-vindo</h2><p class="note">Está vazio porque é todo seu. Comece em 2 passos: 1) em Ajustes, coloque o nome do negócio, seus serviços com preço e seu WhatsApp. 2) Na Fila, adicione quem quer um horário.</p><div class="row"><button class="p" id="wset">Ir para Ajustes</button><button class="g" id="wex">Ver um exemplo</button></div></div>
+<div id="mem" class="card hide"><b>Salvamento desligado.</b> Este navegador não deixou guardar dados (modo privado ou visualizador). Você pode usar, mas ao fechar a lista some. Abra no navegador normal, ou instale o app no celular, para os dados ficarem salvos neste aparelho.</div>
+<section id="v-fila">
+  <div class="card">
+    <h2>Abriu uma vaga?</h2>
+    <div class="grid">
+      <div><label for="vh">Horário</label><input id="vh" placeholder="ex: 14:00"></div>
+      <div><label for="vv">Valor da vaga (R$), se quiser mudar</label><input id="vv" inputmode="decimal" placeholder="vazio = preço do serviço"></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="s g" id="t0">agora</button><button class="s g" id="t30">+30 min</button><button class="s g" id="t60">+1 hora</button></div>
+    <p class="note">Toque em "Chamar" em quem está na fila. O WhatsApp abre com a mensagem pronta. Você confere e envia.</p>
+  </div>
+  <div class="card">
+    <h2>Fila de espera <span id="qc" class="tag">0</span></h2>
+    <div class="row" style="margin-bottom:8px"><button class="p" id="prox">Chamar o próximo</button></div>
+    <div id="fila"></div>
+  </div>
+  <div class="card">
+    <h2>Entrar na fila</h2>
+    <label for="fn">Nome</label><input id="fn" autocomplete="off">
+    <label for="ft">WhatsApp com DDD</label><input id="ft" inputmode="tel" placeholder="ex: 71 90000-0000">
+    <label for="fs">Serviço (opcional)</label><input id="fs" list="svl" placeholder="ex: corte"><datalist id="svl"></datalist>
+    <div class="row" style="margin-top:12px"><button class="p" id="add">Adicionar à fila</button></div>
+  </div>
+</section>
+
+<section id="v-placar" class="hide">
+  <div class="card">
+    <h2>Estimativa de valor das vagas</h2>
+    <div class="big" id="tot">R$ 0</div>
+    <div class="note">Estimativa: soma do valor das vagas que você marcou como preenchidas. Não é pagamento nem receita confirmada.</div>
+    <div class="grid" style="margin-top:12px">
+      <div class="kpi"><b id="k-hoje">R$ 0</b><span>Hoje</span></div>
+      <div class="kpi"><b id="k-sem">R$ 0</b><span>Últimos 7 dias</span></div>
+      <div class="kpi"><b id="k-mes">R$ 0</b><span>Este mês</span></div>
+      <div class="kpi"><b id="k-n">0</b><span>Vagas preenchidas</span></div>
+      <div class="kpi"><b id="k-med">R$ 0</b><span>Média por vaga</span></div>
+    </div>
+  </div>
+  <div class="card"><div class="row"><button class="p" id="resumo">Copiar resumo para enviar</button></div><p class="note">Copia um texto com a estimativa de valor das vagas preenchidas, pronto para colar no WhatsApp.</p></div>
+  <div class="card"><h2>Histórico</h2><div id="hist"></div></div>
+</section>
+
+<section id="v-ajustes" class="hide">
+  <div class="card"><h2>Como usar</h2><p class="note">1. Cadastre aqui o nome do negócio e os serviços com preços.<br>2. Na aba Fila, adicione os clientes que querem um horário.<br>3. Quando abrir uma vaga, toque em "Chamar o próximo". O WhatsApp abre com a mensagem pronta: você confere e envia.<br>4. Quando o cliente confirmar, toque em "Vaga preenchida". O placar soma sozinho.</p></div>
+  <div class="card">
+    <h2>Seu negócio</h2>
+    <label for="sn">Nome do negócio</label><input id="sn">
+    <label for="sz">Seu WhatsApp com DDD (opcional, aparece no fim da mensagem)</label><input id="sz" inputmode="tel" placeholder="ex: 71 90000-0000">
+    <label for="sv">Valor padrão, se o serviço não tiver preço (R$)</label><input id="sv" inputmode="decimal" placeholder="você define">
+    <label>Seus serviços e preços (você define)</label><div class="grid"><input id="xn" placeholder="serviço"><input id="xv" inputmode="decimal" placeholder="R$"></div><div class="row" style="margin-top:8px"><button class="s" id="xadd">Adicionar serviço</button></div><div id="xl"></div>
+    <label for="sm">Mensagem para chamar (use {nome}, {hora}, {negocio})</label>
+    <textarea id="sm"></textarea>
+    <p class="note" id="prev"></p>
+    <div class="row" style="margin-top:12px"><button class="p" id="save">Salvar</button></div>
+  </div>
+  <div class="card">
+    <h2>Seus dados</h2>
+    <p class="note">Tudo fica só neste aparelho. Não existe servidor nem login. Se limpar os dados do navegador, a lista some, então faça cópia de vez em quando.</p>
+    <div class="row"><button id="exp">Copiar cópia (texto)</button><button id="imp">Colar cópia</button><button class="g" id="clr">Apagar tudo</button></div>
+    <textarea id="bk" class="hide" placeholder="Cole aqui a cópia e toque em Restaurar"></textarea>
+    <div class="row hide" id="bkrow" style="margin-top:8px"><button class="p" id="rest">Restaurar</button></div>
+  </div>
+</section>
+</main>
+<nav>
+  <button data-v="fila" aria-current="page">Fila</button>
+  <button data-v="placar">Placar</button>
+  <button data-v="ajustes">Ajustes</button>
+</nav>
+<div id="toast"></div>
+<script>
+(function(){
+var EX=false;try{EX=localStorage.getItem('cadeiracheia.mode')==='ex'}catch(e){}
+var KEY=EX?'cadeiracheia.ex':'cadeiracheia.v1';
+var DEF={zap:'',biz:'',vaga:'',msg:'Oi, {nome}! {negocio} aqui. Abriu uma vaga hoje às {hora}. Quer vir? Me responde aqui que eu seguro pra você.',fila:[],hist:[],servicos:[]};
+var mem=null;
+function sample(){var n=Date.now();return Object.assign({},DEF,{biz:'Salão Exemplo (fictício)',servicos:[{nome:'Corte',valor:60},{nome:'Escova',valor:50}],fila:[{id:'e1',nome:'Maria Exemplo',tel:'71 90000-0001',servico:'Corte',chamado:false,t:n-25*60000},{id:'e2',nome:'Ana Exemplo',tel:'71 90000-0002',servico:'Escova',chamado:false,t:n-10*60000}],hist:[{id:'h1',t:n-3600000,nome:'Joana Exemplo',valor:60,hora:'10:00'},{id:'h2',t:n-7200000,nome:'Bia Exemplo',valor:50,hora:'09:00'}]})}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);return Object.assign({},DEF,d)}if(EX)return sample()}catch(e){}return Object.assign({},DEF,{fila:[],hist:[],servicos:[]})}
+var S=load();var ok=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){ok=false}
+if(!ok)document.addEventListener('DOMContentLoaded',function(){$('mem').classList.remove('hide')});
+function save(){if(!ok)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar neste navegador')}}
+function $(i){return document.getElementById(i)}
+function precoDe(n){n=(n||'').trim().toLowerCase();if(!n)return 0;for(var i=0;i<S.servicos.length;i++){if(S.servicos[i].nome.toLowerCase()===n)return S.servicos[i].valor}return 0}
+function ha(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return 'agora';if(m<60)return m+' min';var h=Math.round(m/60);if(h<24)return h+' h';return Math.round(h/24)+' d'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(n){return 'R$ '+(Math.round(n*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:(n%1?2:0),maximumFractionDigits:2})}
+function num(s){var v=parseFloat(String(s).replace(/\./g,'').replace(',','.'));return isNaN(v)||v<0?0:v}
+function phone(p){var d=String(p).replace(/\D/g,'');if(d.indexOf('55')===0&&d.length>=12)return d;return d.length>=10&&d.length<=11?'55'+d:''}
+function toast(t){var e=$('toast');e.textContent=t;e.className='on';setTimeout(function(){e.className=''},2200)}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fill(tpl,o){if(!o.hora)tpl=tpl.replace(/\s+(às|as|a partir das)\s+\{hora\}/gi,'');if(o.negocio==='nosso espaço'||!o.negocio)tpl=tpl.replace(/\{negocio\} aqui/g,'Passando aqui do nosso espaço');tpl=tpl+(o.zap?' Meu WhatsApp: '+o.zap:'');return tpl.replace(/\{nome\}/g,o.nome).replace(/\{hora\}/g,o.hora||'hoje').replace(/\{negocio\}/g,o.negocio)}
+
+function render(){
+  $('exb').classList.toggle('hide',!EX);$('wel').classList.toggle('hide',EX||!!(S.biz||S.fila.length||S.hist.length||S.servicos.length));
+  $('biz').textContent=S.biz||'Cadeira Cheia';
+  document.title=S.biz?S.biz+' · Cadeira Cheia':'Cadeira Cheia';
+  renderServ();var f=$('fila');f.innerHTML='';
+  $('qc').textContent=S.fila.length;
+  if(!S.fila.length)f.innerHTML='<div class="empty">Ninguém na fila ainda. Adicione clientes que querem um horário.</div>';
+  S.fila.forEach(function(p,i){
+    var d=document.createElement('div');d.className='q'+(i===0?' first':'');
+    d.innerHTML='<div class="n">'+(i+1)+'. '+esc(p.nome)+(i===0?'<span class="badge">PRÓXIMO</span>':'')+(p.chamado?'<span class="tag">chamado</span>':'')+'</div><div class="m">'+esc(p.servico||'sem serviço')+(precoDe(p.servico)?' · '+money(precoDe(p.servico)):'')+(p.tel?'':' · sem WhatsApp')+' · na fila há '+ha(p.t||Date.now())+'</div><div class="row" style="margin-top:8px"></div>';
+    var r=d.lastChild;
+    var c=btn('Chamar no WhatsApp','p s',function(){chamar(p)});r.appendChild(c);
+    r.appendChild(btn('Vaga preenchida','s',function(){fechar(p)}));
+    if(p.chamado)r.appendChild(btn('Sem resposta','s g',function(){S.fila=S.fila.filter(function(x){return x.id!==p.id});p.chamado=false;S.fila.push(p);save();render();toast('Foi para o fim da fila')}));
+    r.appendChild(btn('Editar','s g',function(){$('fn').value=p.nome;$('ft').value=p.tel||'';$('fs').value=p.servico||'';S.fila=S.fila.filter(function(x){return x.id!==p.id});save();render();toast('Edite e adicione de novo')}));
+    if(i>0)r.appendChild(btn('Subir','s g',function(){var j=i-1,t=S.fila[j];S.fila[j]=p;S.fila[i]=t;save();render()}));
+    r.appendChild(btn('Tirar','s g',function(){if(confirm('Tirar '+p.nome+' da fila?')){S.fila=S.fila.filter(function(x){return x.id!==p.id});save();render()}}));
+    f.appendChild(d);
+  });
+  var now=new Date(),sod=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  var tot=0,h=0,w=0,m=0;
+  S.hist.forEach(function(x){tot+=x.valor;if(x.t>=sod)h+=x.valor;if(x.t>=sod-6*864e5)w+=x.valor;if(x.t>=new Date(now.getFullYear(),now.getMonth(),1).getTime())m+=x.valor});
+  $('tot').textContent=money(tot);$('k-hoje').textContent=money(h);$('k-sem').textContent=money(w);$('k-mes').textContent=money(m);$('k-n').textContent=S.hist.length;if($('k-med'))$('k-med').textContent=S.hist.length?money(tot/S.hist.length):'R$ 0';
+  var H=$('hist');H.innerHTML='';
+  if(!S.hist.length)H.innerHTML='<div class="empty">Nenhuma vaga preenchida ainda.</div>';
+  S.hist.slice().reverse().slice(0,30).forEach(function(x){
+    var d=document.createElement('div');d.className='q';
+    var dt=new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    d.innerHTML='<div class="n">'+esc(x.nome)+' · '+money(x.valor)+'</div><div class="m">'+dt+(x.hora?' · vaga das '+esc(x.hora):'')+'</div>';
+    d.appendChild(btn('Desfazer','s g',function(){S.hist=S.hist.filter(function(y){return y.id!==x.id});save();render()}));
+    H.appendChild(d);
+  });
+}
+function renderServ(){
+  var dl=$('svl'),xl=$('xl');dl.innerHTML='';xl.innerHTML='';
+  S.servicos.forEach(function(x,i){
+    var o=document.createElement('option');o.value=x.nome;dl.appendChild(o);
+    var d=document.createElement('div');d.className='q';d.innerHTML='<span class="n">'+esc(x.nome)+'</span> · '+money(x.valor)+' ';
+    d.appendChild(btn('Tirar','s g',function(){S.servicos.splice(i,1);save();render()}));xl.appendChild(d);
+  });
+}
+function btn(t,c,fn){var b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=fn;return b}
+function chamar(p){
+  var t=phone(p.tel);
+  if(!t){toast('Esse cliente está sem WhatsApp válido');return}
+  var txt=fill(S.msg||DEF.msg,{nome:p.nome.split(' ')[0],hora:$('vh').value.trim(),negocio:S.biz||'nosso espaço',zap:S.zap});
+  p.chamado=true;save();render();
+  window.open('https://wa.me/'+t+'?text='+encodeURIComponent(txt),'_blank');
+}
+function fechar(p){
+  var v=num($('vv').value)||precoDe(p.servico)||num(S.vaga);
+  if(!v){toast('Sem preço: digite o valor da vaga acima');$('vv').focus();window.scrollTo(0,0);return}
+  S.hist.push({id:id(),t:Date.now(),nome:p.nome,valor:v,hora:$('vh').value.trim()});
+  S.fila=S.fila.filter(function(x){return x.id!==p.id});save();render();toast('Vaga preenchida: '+money(v));
+}
+$('add').onclick=function(){
+  var n=$('fn').value.trim();if(!n){toast('Digite o nome');return}
+  var t=$('ft').value.trim();
+  var d=phone(t);if(d&&S.fila.some(function(p){return phone(p.tel)===d})){toast('Esse WhatsApp já está na fila');return}
+  S.fila.push({id:id(),nome:n,tel:t,servico:$('fs').value.trim(),chamado:false,t:Date.now()});
+  $('fn').value=$('ft').value=$('fs').value='';save();render();toast('Adicionado à fila')
+};
+function setH(min){var d=new Date(Date.now()+min*60000);$('vh').value=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+$('t0').onclick=function(){setH(0)};$('t30').onclick=function(){setH(30)};$('t60').onclick=function(){setH(60)};
+$('prox').onclick=function(){if(!S.fila.length){toast('Fila vazia');return}chamar(S.fila[0])};
+$('fs').onkeydown=function(e){if(e.key==='Enter')$('add').click()};
+$('xadd').onclick=function(){var n=$('xn').value.trim(),v=num($('xv').value);if(!n||!v){toast('Digite o serviço e o preço');return}S.servicos.push({nome:n,valor:v});$('xn').value=$('xv').value='';save();render();toast('Serviço salvo')};
+$('resumo').onclick=function(){
+  var now=new Date(),sod=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),h=0,hn=0,w=0,wn=0,m=0,mn=0;
+  S.hist.forEach(function(x){if(x.t>=sod){h+=x.valor;hn++}if(x.t>=sod-6*864e5){w+=x.valor;wn++}if(x.t>=new Date(now.getFullYear(),now.getMonth(),1).getTime()){m+=x.valor;mn++}});
+  var t=(S.biz||'Cadeira Cheia')+' - estimativa de valor das vagas preenchidas pela fila\nHoje: '+money(h)+' ('+hn+' vaga'+(hn===1?'':'s')+')\nÚltimos 7 dias: '+money(w)+' ('+wn+' vaga'+(wn===1?'':'s')+')\nEste mês: '+money(m)+' ('+mn+' vaga'+(mn===1?'':'s')+')';
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Resumo copiado')},function(){prompt('Copie este texto',t)})}else{prompt('Copie este texto',t)}};
+function updPrev(){var t=$('sm').value.trim()||DEF.msg;$('prev').textContent='Prévia: '+fill(t,{nome:'Maria',hora:$('vh').value.trim()||'14:00',negocio:$('sn').value.trim()||'seu negócio'})}
+$('save').onclick=function(){S.biz=$('sn').value.trim();S.zap=$('sz').value.trim();S.vaga=$('sv').value.trim();S.msg=$('sm').value.trim()||DEF.msg;save();render();updPrev();toast('Salvo');};
+$('exp').onclick=function(){var s=JSON.stringify(S);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('Cópia copiada')},function(){prompt('Copie este texto',s)})}else{prompt('Copie este texto',s)}};
+$('imp').onclick=function(){$('bk').classList.toggle('hide');$('bkrow').classList.toggle('hide')};
+$('rest').onclick=function(){try{var d=JSON.parse($('bk').value);if(!d||!Array.isArray(d.fila)||!Array.isArray(d.hist))throw 0;S=Object.assign({},DEF,d);if(!Array.isArray(S.servicos))S.servicos=[];save();render();fillSettings();toast('Restaurado')}catch(e){toast('Cópia inválida')}};
+$('clr').onclick=function(){if(confirm('Apagar fila, histórico e ajustes deste aparelho?')){S=Object.assign({},DEF,{fila:[],hist:[],servicos:[]});save();render();fillSettings()}};
+$('sm').addEventListener('input',updPrev);
+function fillSettings(){$('sn').value=S.biz;$('sz').value=S.zap||'';$('sv').value=S.vaga;$('sm').value=S.msg;updPrev();}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('nav button').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page');
+  ['fila','placar','ajustes'].forEach(function(v){$('v-'+v).classList.toggle('hide',v!==b.dataset.v)});window.scrollTo(0,0)}});
+$('exout').onclick=function(){try{localStorage.setItem('cadeiracheia.mode','')}catch(e){}location.reload()};
+$('wex').onclick=function(){try{localStorage.setItem('cadeiracheia.mode','ex')}catch(e){}location.reload()};
+$('wset').onclick=function(){document.querySelector('nav button[data-v=ajustes]').click()};
+fillSettings();render();
+try{
+ var man={name:'Cadeira Cheia',short_name:'Cadeira Cheia',display:'standalone',background_color:'#161D24',theme_color:'#0F1419',start_url:location.href.split('#')[0],icons:[{src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0F1419"/><circle cx="32" cy="32" r="15" fill="#E8ECEE"/><ellipse cx="32" cy="32" rx="28" ry="10.5" transform="rotate(-25 32 32)" fill="none" stroke="#19B5A5" stroke-width="4"/><circle cx="53" cy="23" r="4.5" fill="#19B5A5"/></svg>'),sizes:'any',type:'image/svg+xml'}]};
+ var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
+}catch(e){}
+})();
+</script>
+<script>
+window.__mI18n=1;
+var DICT={
+"Ninguém na fila ainda. Adicione clientes que querem um horário.":["No one on the list yet. Add clients who want a spot.","Nadie en la fila aún. Añade clientes que quieran un turno."],
+
+"Cadeira Cheia":["Cadeira Cheia","Cadeira Cheia"],
+"Exemplo com dados fictícios.":["Sample with fictitious data.","Ejemplo con datos ficticios."],
+"Nada aqui é seu. Pode mexer à vontade.":["Nothing here is yours. Feel free to play around.","Nada aquí es tuyo. Puedes probar a gusto."],
+"Sair do exemplo e começar o meu":["Exit the sample and start mine","Salir del ejemplo y empezar el mío"],
+"Bem-vindo":["Welcome","Bienvenido"],
+"Está vazio porque é todo seu. Comece em 2 passos: 1) em Ajustes, coloque o nome do negócio, seus serviços com preço e seu WhatsApp. 2) Na Fila, adicione quem quer um horário.":["It's empty because it's all yours. Start in 2 steps: 1) in Settings, add your business name, your services with prices and your WhatsApp. 2) In the List, add who wants a slot.","Está vacío porque es todo tuyo. Empieza en 2 pasos: 1) en Ajustes, pon el nombre del negocio, tus servicios con precio y tu WhatsApp. 2) En la Fila, añade a quien quiere un turno."],
+"Ir para Ajustes":["Go to Settings","Ir a Ajustes"],
+"Ver um exemplo":["See a sample","Ver un ejemplo"],
+"Salvamento desligado.":["Saving is off.","Guardado desactivado."],
+"Este navegador não deixou guardar dados (modo privado ou visualizador). Você pode usar, mas ao fechar a lista some. Abra no navegador normal, ou instale o app no celular, para os dados ficarem salvos neste aparelho.":["This browser didn't allow saving data (private mode or viewer). You can use it, but the list disappears when you close. Open in the normal browser, or install the app on your phone, so data stays saved on this device.","Este navegador no permitió guardar datos (modo privado o visor). Puedes usarlo, pero la lista desaparece al cerrar. Abre en el navegador normal, o instala la app en el celular, para que los datos queden guardados en este aparato."],
+"Abriu uma vaga?":["A spot opened up?","¿Se abrió un turno?"],
+"Horário":["Time","Horario"],
+"Valor da vaga (R$), se quiser mudar":["Spot value (R$), if you want to change it","Valor del turno (R$), si quieres cambiarlo"],
+"agora":["now","ahora"],
+"+30 min":["+30 min","+30 min"],
+"+1 hora":["+1 hour","+1 hora"],
+"Toque em \"Chamar\" em quem está na fila. O WhatsApp abre com a mensagem pronta. Você confere e envia.":["Tap \"Call\" on whoever is on the list. WhatsApp opens with the message ready. You review and send.","Toca \"Llamar\" a quien está en la fila. WhatsApp abre con el mensaje listo. Tú revisas y envías."],
+"Fila de espera":["Waiting list","Lista de espera"],
+"Chamar o próximo":["Call the next one","Llamar al siguiente"],
+"Entrar na fila":["Join the list","Entrar en la fila"],
+"Nome":["Name","Nombre"],
+"WhatsApp com DDD":["WhatsApp with area code","WhatsApp con código de área"],
+"Serviço (opcional)":["Service (optional)","Servicio (opcional)"],
+"Adicionar à fila":["Add to list","Añadir a la fila"],
+"Estimativa de valor das vagas":["Estimated value of spots","Valor estimado de los turnos"],
+"Estimativa: soma do valor das vagas que você marcou como preenchidas. Não é pagamento nem receita confirmada.":["Estimate: the sum of the value of the spots you marked as filled. It is not payment or confirmed income.","Estimado: suma del valor de los turnos que marcaste como llenos. No es pago ni ingreso confirmado."],
+"Hoje":["Today","Hoy"],
+"Últimos 7 dias":["Last 7 days","Últimos 7 días"],
+"Este mês":["This month","Este mes"],
+"Vagas preenchidas":["Spots filled","Turnos llenados"],
+"Média por vaga":["Average per spot","Promedio por turno"],
+"Copiar resumo para enviar":["Copy summary to send","Copiar resumen para enviar"],
+"Copia um texto com a estimativa de valor das vagas preenchidas, pronto para colar no WhatsApp.":["Copies a text with the estimated value of filled spots, ready to paste into WhatsApp.","Copia un texto con el valor estimado de los turnos llenados, listo para pegar en WhatsApp."],
+"Histórico":["History","Historial"],
+"Como usar":["How to use","Cómo usar"],
+"1. Cadastre aqui o nome do negócio e os serviços com preços.":["1. Add your business name and services with prices here.","1. Registra aquí el nombre del negocio y los servicios con precios."],
+"2. Na aba Fila, adicione os clientes que querem um horário.":["2. In the List tab, add the clients who want a slot.","2. En la pestaña Fila, añade los clientes que quieren un turno."],
+"3. Quando abrir uma vaga, toque em \"Chamar o próximo\". O WhatsApp abre com a mensagem pronta: você confere e envia.":["3. When a spot opens, tap \"Call the next one\". WhatsApp opens with the message ready: you review and send.","3. Cuando se abra un turno, toca \"Llamar al siguiente\". WhatsApp abre con el mensaje listo: tú revisas y envías."],
+"4. Quando o cliente confirmar, toque em \"Vaga preenchida\". O placar soma sozinho.":["4. When the client confirms, tap \"Spot filled\". The scoreboard adds it up by itself.","4. Cuando el cliente confirme, toca \"Turno llenado\". El panel suma solo."],
+"Seu negócio":["Your business","Tu negocio"],
+"Nome do negócio":["Business name","Nombre del negocio"],
+"Seu WhatsApp com DDD (opcional, aparece no fim da mensagem)":["Your WhatsApp with area code (optional, appears at the end of the message)","Tu WhatsApp con código de área (opcional, aparece al final del mensaje)"],
+"Valor padrão, se o serviço não tiver preço (R$)":["Default value, if the service has no price (R$)","Valor por defecto, si el servicio no tiene precio (R$)"],
+"Seus serviços e preços (você define)":["Your services and prices (you set them)","Tus servicios y precios (tú los defines)"],
+"Mensagem para chamar (use {nome}, {hora}, {negocio})":["Message to call (use {nome}, {hora}, {negocio})","Mensaje para llamar (usa {nome}, {hora}, {negocio})"],
+"Seus dados":["Your data","Tus datos"],
+"Tudo fica só neste aparelho. Não existe servidor nem login. Se limpar os dados do navegador, a lista some, então faça cópia de vez em quando.":["Everything stays only on this device. There is no server or login. If you clear the browser data, the list disappears, so make a copy from time to time.","Todo queda solo en este aparato. No hay servidor ni login. Si borras los datos del navegador, la lista desaparece, así que haz una copia de vez en cuando."],
+"Copiar cópia (texto)":["Copy backup (text)","Copiar copia (texto)"],
+"Colar cópia":["Paste backup","Pegar copia"],
+"Apagar tudo":["Delete everything","Borrar todo"],
+"Restaurar":["Restore","Restaurar"],
+"Salvar":["Save","Guardar"],
+"Fila":["List","Fila"],
+"Placar":["Scoreboard","Panel"],
+"Ajustes":["Settings","Ajustes"],
+"ex: 14:00":["e.g.: 14:00","ej.: 14:00"],
+"vazio = preço do serviço":["empty = service price","vacío = precio del servicio"],
+"ex: 71 90000-0000":["e.g.: 71 90000-0000","ej.: 71 90000-0000"],
+"ex: corte":["e.g.: haircut","ej.: corte"],
+"você define":["you set it","tú lo defines"],
+"serviço":["service","servicio"],
+"Cole aqui a cópia e toque em Restaurar":["Paste the backup here and tap Restore","Pega aquí la copia y toca Restaurar"],
+"Chamar no WhatsApp":["Call on WhatsApp","Llamar por WhatsApp"],
+"Vaga preenchida":["Spot filled","Turno llenado"],
+"Sem resposta":["No answer","Sin respuesta"],
+"Editar":["Edit","Editar"],
+"Subir":["Move up","Subir"],
+"Tirar":["Remove","Quitar"],
+"Desfazer":["Undo","Deshacer"],
+"PRÓXIMO":["NEXT","SIGUIENTE"],
+"chamado":["called","llamado"],
+"sem serviço":["no service","sin servicio"],
+"Nenhuma vaga preenchida ainda.":["No spots filled yet.","Aún no hay turnos llenados."],
+"Não consegui salvar neste navegador":["Couldn't save in this browser","No pude guardar en este navegador"],
+"Esse cliente está sem WhatsApp válido":["This client has no valid WhatsApp","Este cliente no tiene un WhatsApp válido"],
+"Sem preço: digite o valor da vaga acima":["No price: type the spot value above","Sin precio: escribe el valor del turno arriba"],
+"Digite o nome":["Type the name","Escribe el nombre"],
+"Esse WhatsApp já está na fila":["This WhatsApp is already on the list","Este WhatsApp ya está en la fila"],
+"Adicionado à fila":["Added to the list","Añadido a la fila"],
+"Digite o serviço e o preço":["Type the service and the price","Escribe el servicio y el precio"],
+"Serviço salvo":["Service saved","Servicio guardado"],
+"Foi para o fim da fila":["Moved to the end of the list","Pasó al final de la fila"],
+"Edite e adicione de novo":["Edit and add again","Edita y añade de nuevo"],
+"Fila vazia":["List is empty","Fila vacía"],
+"Resumo copiado":["Summary copied","Resumen copiado"],
+"Copie este texto":["Copy this text","Copia este texto"],
+"Cópia copiada":["Backup copied","Copia copiada"],
+"Restaurado":["Restored","Restaurado"],
+"Cópia inválida":["Invalid backup","Copia inválida"],
+"Salvo":["Saved","Guardado"],
+"Apagar fila, histórico e ajustes deste aparelho?":["Delete list, history and settings from this device?","¿Borrar la fila, el historial y los ajustes de este aparato?"],
+"Salão Exemplo (fictício)":["Salão Exemplo (fictitious)","Salón Ejemplo (ficticio)"],
+"Corte":["Haircut","Corte"],
+"Escova":["Blowout","Brushing"],
+"Oi, {nome}! {negocio} aqui. Abriu uma vaga hoje às {hora}. Quer vir? Me responde aqui que eu seguro pra você.":["Hi, {nome}! {negocio} here. A spot opened today at {hora}. Want to come? Reply here and I'll hold it for you.","¡Hola, {nome}! {negocio} aquí. Se abrió un turno hoy a las {hora}. ¿Quieres venir? Respóndeme aquí y te lo guardo."]
+};
+var RULES=[
+[/ · sem WhatsApp/,[" · no WhatsApp"," · sin WhatsApp"]],
+[/ · na fila há (.+)$/,[" · on the list for $1"," · en la fila hace $1"]],
+[/^(\d+) min$/,["$1 min","$1 min"]],
+[/^(\d+) h$/,["$1 h","$1 h"]],
+[/^(\d+) d$/,["$1 d","$1 d"]],
+[/ · vaga das /,[" · spot at "," · turno de las "]],
+[/^Prévia: /,["Preview: ","Vista previa: "]],
+[/^Vaga preenchida: (.+)$/,["Spot filled: $1","Turno llenado: $1"]],
+[/^Tirar (.+) da fila\?$/,["Remove $1 from the list?","¿Quitar a $1 de la fila?"]],
+[/^Oi, (.+)! (.+) aqui\. Abriu uma vaga hoje às (.+)\. Quer vir\? Me responde aqui que eu seguro pra você\./,["Hi, $1! This is $2. A spot opened today at $3. Want to come? Reply here and I'll hold it for you.","¡Hola, $1! Te escribe $2. Se abrió un turno hoy a las $3. ¿Quieres venir? Respóndeme aquí y te lo guardo."]],
+[/^Oi, (.+)! Passando aqui do nosso espaço\. Abriu uma vaga hoje\. Quer vir\? Me responde aqui que eu seguro pra você\./,["Hi, $1! Reaching out from our place. A spot opened today. Want to come? Reply here and I'll hold it for you.","¡Hola, $1! Te escribo de nuestro local. Se abrió un turno hoy. ¿Quieres venir? Respóndeme aquí y te lo guardo."]],
+[/ Meu WhatsApp: /,[" My WhatsApp: "," Mi WhatsApp: "]],
+[/ - estimativa de valor das vagas preenchidas pela fila\n/,[" - estimated value of spots filled from the waitlist\n"," - valor estimado de los turnos llenados con la fila\n"]],
+[/^Hoje: /gm,["Today: ","Hoy: "]],
+[/^Últimos 7 dias: /gm,["Last 7 days: ","Últimos 7 días: "]],
+[/^Este mês: /gm,["This month: ","Este mes: "]],
+[/\((\d+) vagas?\)/g,["($1 spot(s))","($1 turno(s))"]]
+];
+
+(function(){
+if(window.__mI18n)return;window.__mI18n=1;
+var LANG="";
+try{LANG=localStorage.getItem("mundo-lang")||""}catch(e){}
+if(LANG!=="pt"&&LANG!=="en"&&LANG!=="es"){LANG=(navigator.language||"pt").slice(0,2).toLowerCase();if(LANG!=="pt"&&LANG!=="es")LANG="en"}
+var LI=(LANG==="en")?0:1;
+var LOCALE={pt:"pt-BR",en:"en-US",es:"es-ES"}[LANG];
+function tr(s){if(LANG==="pt"||s==null)return s;s=String(s);var d=DICT[s];if(d)return d[LI];
+ for(var i=0;i<RULES.length;i++){var re=RULES[i][0];re.lastIndex=0;if(re.test(s)){re.lastIndex=0;s=s.replace(re,RULES[i][1][LI]);if(DICT[s])return DICT[s][LI]}}
+ var DW={en:{"janeiro":"January","fevereiro":"February","março":"March","abril":"April","maio":"May","junho":"June","julho":"July","agosto":"August","setembro":"September","outubro":"October","novembro":"November","dezembro":"December","segunda-feira":"Monday","terça-feira":"Tuesday","quarta-feira":"Wednesday","quinta-feira":"Thursday","sexta-feira":"Friday","sábado":"Saturday","domingo":"Sunday"},es:{"janeiro":"enero","fevereiro":"febrero","março":"marzo","maio":"mayo","junho":"junio","julio":"julio","agosto":"agosto","setembro":"septiembre","outubro":"octubre","novembro":"noviembre","dezembro":"diciembre","segunda-feira":"lunes","terça-feira":"martes","quarta-feira":"miércoles","quinta-feira":"jueves","sexta-feira":"viernes","sábado":"sábado","domingo":"domingo"}};
+ s=s.replace(/janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado|domingo/g,function(w){return DW[LANG][w]||w});
+ if(LANG==="en")s=s.replace(/(\d+) de ([A-Z][a-z]+)/g,"$2 $1");
+ return s}
+function trUrl(u){var m=/^(https?:\/\/wa\.me\/\d+\?text=)([\s\S]*)$/.exec(u||"");if(!m)return u;try{return m[1]+encodeURIComponent(tr(decodeURIComponent(m[2])))}catch(e){return u}}
+if(LANG!=="pt"){
+ var DP=Date.prototype,NP=Number.prototype,_td=DP.toLocaleDateString,_ts=DP.toLocaleString,_ns=NP.toLocaleString;
+ DP.toLocaleDateString=function(l,o){return _td.call(this,l==="pt-BR"?LOCALE:(l||LOCALE),o)};
+ DP.toLocaleString=function(l,o){return _ts.call(this,l==="pt-BR"?LOCALE:(l||LOCALE),o)};
+ NP.toLocaleString=function(l,o){return _ns.call(this,l==="pt-BR"?LOCALE:(l||LOCALE),o)};
+ var _cf=window.confirm,_pr=window.prompt,_al=window.alert,_op=window.open;
+ window.confirm=function(m){return _cf.call(window,tr(m))};
+ window.prompt=function(m,d){return _pr.call(window,tr(m),d)};
+ window.alert=function(m){return _al.call(window,tr(m))};
+ window.open=function(u,t,f){return _op.call(window,trUrl(u),t,f)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){var _cw=navigator.clipboard.writeText.bind(navigator.clipboard);navigator.clipboard.writeText=function(t){return _cw(tr(t))}}
+}
+function trEl(e){
+ if(e.nodeType===3){var t=e.nodeValue,tt=t.replace(/^\s+|\s+$/g,"");if(!tt)return;var r=tr(tt);if(r!==tt)e.nodeValue=t.replace(tt,r);return}
+ if(e.nodeType!==1)return;
+ var tag=e.tagName;
+ if(tag==="SCRIPT"||tag==="STYLE"||tag==="NOSCRIPT")return;
+ if(tag==="OPTION"&&!e.hasAttribute("value"))e.setAttribute("value",e.textContent);
+ if(e.hasAttribute("placeholder")){var p=e.getAttribute("placeholder"),rp=tr(p);if(rp!==p)e.setAttribute("placeholder",rp)}
+ if(e.hasAttribute("title")){var ti=e.getAttribute("title"),rt=tr(ti);if(rt!==ti)e.setAttribute("title",rt)}
+ if(e.hasAttribute("aria-label")){var a=e.getAttribute("aria-label"),ra=tr(a);if(ra!==a)e.setAttribute("aria-label",ra)}
+ if(e.hasAttribute("href")){var h=e.getAttribute("href"),rh=trUrl(h);if(rh!==h)e.setAttribute("href",rh)}
+ if(tag==="INPUT"||tag==="TEXTAREA"){var v=e.value,dv=DICT[v];if(dv)e.value=dv[LI]}
+ var kids=e.childNodes;for(var i=0;i<kids.length;i++)trEl(kids[i]);
+}
+function trAll(){if(LANG==="pt")return;trEl(document.documentElement);var t=tr(document.title);if(t!==document.title)document.title=t}
+if(typeof MutationObserver!=="undefined"){var obs=new MutationObserver(function(ms){if(LANG==="pt")return;for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="characterData")trEl(m.target);else if(m.addedNodes)for(var j=0;j<m.addedNodes.length;j++)trEl(m.addedNodes[j])}});obs.observe(document.documentElement,{subtree:true,childList:true,characterData:true})}
+trAll();
+try{
+ var st=document.createElement("style");st.textContent=".mundo-langs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.mundo-langs button{min-height:32px;padding:4px 12px;font-size:13px;border-radius:99px;border:1px solid var(--soft,#A7B2BA);background:transparent;color:var(--soft,#A7B2BA);cursor:pointer}.mundo-langs button.on{background:var(--t,#19B5A5);border-color:var(--t,#19B5A5);color:var(--on,#0B2E2A);font-weight:650}";document.head.appendChild(st);
+ var hd=document.querySelector("header");
+ if(hd){var bar=document.createElement("div");bar.className="mundo-langs";
+  [["pt","Português"],["en","English"],["es","Español"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[1];if(x[0]===LANG)b.className="on";b.onclick=function(){try{localStorage.setItem("mundo-lang",x[0])}catch(e){}location.reload()};bar.appendChild(b)});
+  hd.appendChild(bar)}
+ document.documentElement.lang=(LANG==="pt")?"pt-BR":LANG;
+}catch(e){}
+})();
+
+</script>
+</body>
+</html>
