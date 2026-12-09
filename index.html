@@ -52,6 +52,8 @@ nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:65
 <body>
 <header><h1 id="biz">Cadeira Cheia</h1><div class="sub">Fila de espera e estimativa de vagas preenchidas</div></header>
 <main>
+<div id="exb" class="card hide"><b>Exemplo com dados fictícios.</b> Nada aqui é seu. Pode mexer à vontade.<div class="row" style="margin-top:8px"><button class="p s" id="exout">Sair do exemplo e começar o meu</button></div></div>
+<div id="wel" class="card hide"><h2>Bem-vindo</h2><p class="note">Está vazio porque é todo seu. Comece em 2 passos: 1) em Ajustes, coloque o nome do negócio, seus serviços com preço e seu WhatsApp. 2) Na Fila, adicione quem quer um horário.</p><div class="row"><button class="p" id="wset">Ir para Ajustes</button><button class="g" id="wex">Ver um exemplo</button></div></div>
 <div id="mem" class="card hide"><b>Salvamento desligado.</b> Este navegador não deixou guardar dados (modo privado ou visualizador). Você pode usar, mas ao fechar a lista some. Abra no navegador normal, ou instale o app no celular, para os dados ficarem salvos neste aparelho.</div>
 <section id="v-fila">
   <div class="card">
@@ -99,6 +101,7 @@ nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:65
   <div class="card">
     <h2>Seu negócio</h2>
     <label for="sn">Nome do negócio</label><input id="sn">
+    <label for="sz">Seu WhatsApp com DDD (opcional, aparece no fim da mensagem)</label><input id="sz" inputmode="tel" placeholder="ex: 71 90000-0000">
     <label for="sv">Valor padrão, se o serviço não tiver preço (R$)</label><input id="sv" inputmode="decimal" placeholder="você define">
     <label>Seus serviços e preços (você define)</label><div class="grid"><input id="xn" placeholder="serviço"><input id="xv" inputmode="decimal" placeholder="R$"></div><div class="row" style="margin-top:8px"><button class="s" id="xadd">Adicionar serviço</button></div><div id="xl"></div>
     <label for="sm">Mensagem para chamar (use {nome}, {hora}, {negocio})</label>
@@ -123,10 +126,12 @@ nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:65
 <div id="toast"></div>
 <script>
 (function(){
-var KEY='cadeiracheia.v1';
-var DEF={biz:'',vaga:'',msg:'Oi, {nome}! {negocio} aqui. Abriu uma vaga hoje às {hora}. Quer vir? Me responde aqui que eu seguro pra você.',fila:[],hist:[],servicos:[]};
+var EX=false;try{EX=localStorage.getItem('cadeiracheia.mode')==='ex'}catch(e){}
+var KEY=EX?'cadeiracheia.ex':'cadeiracheia.v1';
+var DEF={zap:'',biz:'',vaga:'',msg:'Oi, {nome}! {negocio} aqui. Abriu uma vaga hoje às {hora}. Quer vir? Me responde aqui que eu seguro pra você.',fila:[],hist:[],servicos:[]};
 var mem=null;
-function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);return Object.assign({},DEF,d)}}catch(e){}return Object.assign({},DEF,{fila:[],hist:[],servicos:[]})}
+function sample(){var n=Date.now();return Object.assign({},DEF,{biz:'Salão Exemplo (fictício)',servicos:[{nome:'Corte',valor:60},{nome:'Escova',valor:50}],fila:[{id:'e1',nome:'Maria Exemplo',tel:'71 90000-0001',servico:'Corte',chamado:false,t:n-25*60000},{id:'e2',nome:'Ana Exemplo',tel:'71 90000-0002',servico:'Escova',chamado:false,t:n-10*60000}],hist:[{id:'h1',t:n-3600000,nome:'Joana Exemplo',valor:60,hora:'10:00'},{id:'h2',t:n-7200000,nome:'Bia Exemplo',valor:50,hora:'09:00'}]})}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);return Object.assign({},DEF,d)}if(EX)return sample()}catch(e){}return Object.assign({},DEF,{fila:[],hist:[],servicos:[]})}
 var S=load();var ok=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){ok=false}
 if(!ok)document.addEventListener('DOMContentLoaded',function(){$('mem').classList.remove('hide')});
 function save(){if(!ok)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar neste navegador')}}
@@ -139,9 +144,10 @@ function num(s){var v=parseFloat(String(s).replace(/\./g,'').replace(',','.'));r
 function phone(p){var d=String(p).replace(/\D/g,'');if(d.indexOf('55')===0&&d.length>=12)return d;return d.length>=10&&d.length<=11?'55'+d:''}
 function toast(t){var e=$('toast');e.textContent=t;e.className='on';setTimeout(function(){e.className=''},2200)}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function fill(tpl,o){if(!o.hora)tpl=tpl.replace(/\s+(às|as|a partir das)\s+\{hora\}/gi,'');if(o.negocio==='nosso espaço'||!o.negocio)tpl=tpl.replace(/\{negocio\} aqui/g,'Passando aqui do nosso espaço');return tpl.replace(/\{nome\}/g,o.nome).replace(/\{hora\}/g,o.hora||'hoje').replace(/\{negocio\}/g,o.negocio)}
+function fill(tpl,o){if(!o.hora)tpl=tpl.replace(/\s+(às|as|a partir das)\s+\{hora\}/gi,'');if(o.negocio==='nosso espaço'||!o.negocio)tpl=tpl.replace(/\{negocio\} aqui/g,'Passando aqui do nosso espaço');tpl=tpl+(o.zap?' Meu WhatsApp: '+o.zap:'');return tpl.replace(/\{nome\}/g,o.nome).replace(/\{hora\}/g,o.hora||'hoje').replace(/\{negocio\}/g,o.negocio)}
 
 function render(){
+  $('exb').classList.toggle('hide',!EX);$('wel').classList.toggle('hide',EX||!!(S.biz||S.fila.length||S.hist.length||S.servicos.length));
   $('biz').textContent=S.biz||'Cadeira Cheia';
   document.title=S.biz?S.biz+' · Cadeira Cheia':'Cadeira Cheia';
   renderServ();var f=$('fila');f.innerHTML='';
@@ -185,7 +191,7 @@ function btn(t,c,fn){var b=document.createElement('button');b.textContent=t;b.cl
 function chamar(p){
   var t=phone(p.tel);
   if(!t){toast('Esse cliente está sem WhatsApp válido');return}
-  var txt=fill(S.msg||DEF.msg,{nome:p.nome.split(' ')[0],hora:$('vh').value.trim(),negocio:S.biz||'nosso espaço'});
+  var txt=fill(S.msg||DEF.msg,{nome:p.nome.split(' ')[0],hora:$('vh').value.trim(),negocio:S.biz||'nosso espaço',zap:S.zap});
   p.chamado=true;save();render();
   window.open('https://wa.me/'+t+'?text='+encodeURIComponent(txt),'_blank');
 }
@@ -213,16 +219,19 @@ $('resumo').onclick=function(){
   var t=(S.biz||'Cadeira Cheia')+' - estimativa de valor das vagas preenchidas pela fila\nHoje: '+money(h)+' ('+hn+' vaga'+(hn===1?'':'s')+')\nÚltimos 7 dias: '+money(w)+' ('+wn+' vaga'+(wn===1?'':'s')+')\nEste mês: '+money(m)+' ('+mn+' vaga'+(mn===1?'':'s')+')';
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Resumo copiado')},function(){prompt('Copie este texto',t)})}else{prompt('Copie este texto',t)}};
 function updPrev(){var t=$('sm').value.trim()||DEF.msg;$('prev').textContent='Prévia: '+fill(t,{nome:'Maria',hora:$('vh').value.trim()||'14:00',negocio:$('sn').value.trim()||'seu negócio'})}
-$('save').onclick=function(){S.biz=$('sn').value.trim();S.vaga=$('sv').value.trim();S.msg=$('sm').value.trim()||DEF.msg;save();render();updPrev();toast('Salvo');};
+$('save').onclick=function(){S.biz=$('sn').value.trim();S.zap=$('sz').value.trim();S.vaga=$('sv').value.trim();S.msg=$('sm').value.trim()||DEF.msg;save();render();updPrev();toast('Salvo');};
 $('exp').onclick=function(){var s=JSON.stringify(S);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('Cópia copiada')},function(){prompt('Copie este texto',s)})}else{prompt('Copie este texto',s)}};
 $('imp').onclick=function(){$('bk').classList.toggle('hide');$('bkrow').classList.toggle('hide')};
 $('rest').onclick=function(){try{var d=JSON.parse($('bk').value);if(!d||!Array.isArray(d.fila)||!Array.isArray(d.hist))throw 0;S=Object.assign({},DEF,d);if(!Array.isArray(S.servicos))S.servicos=[];save();render();fillSettings();toast('Restaurado')}catch(e){toast('Cópia inválida')}};
 $('clr').onclick=function(){if(confirm('Apagar fila, histórico e ajustes deste aparelho?')){S=Object.assign({},DEF,{fila:[],hist:[],servicos:[]});save();render();fillSettings()}};
 $('sm').addEventListener('input',updPrev);
-function fillSettings(){$('sn').value=S.biz;$('sv').value=S.vaga;$('sm').value=S.msg;updPrev();}
+function fillSettings(){$('sn').value=S.biz;$('sz').value=S.zap||'';$('sv').value=S.vaga;$('sm').value=S.msg;updPrev();}
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){
   document.querySelectorAll('nav button').forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','page');
   ['fila','placar','ajustes'].forEach(function(v){$('v-'+v).classList.toggle('hide',v!==b.dataset.v)});window.scrollTo(0,0)}});
+$('exout').onclick=function(){try{localStorage.setItem('cadeiracheia.mode','')}catch(e){}location.reload()};
+$('wex').onclick=function(){try{localStorage.setItem('cadeiracheia.mode','ex')}catch(e){}location.reload()};
+$('wset').onclick=function(){document.querySelector('nav button[data-v=ajustes]').click()};
 fillSettings();render();
 try{
  var man={name:'Cadeira Cheia',short_name:'Cadeira Cheia',display:'standalone',background_color:'#161D24',theme_color:'#0F1419',start_url:location.href.split('#')[0],icons:[{src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0F1419"/><circle cx="32" cy="32" r="15" fill="#E8ECEE"/><ellipse cx="32" cy="32" rx="28" ry="10.5" transform="rotate(-25 32 32)" fill="none" stroke="#19B5A5" stroke-width="4"/><circle cx="53" cy="23" r="4.5" fill="#19B5A5"/></svg>'),sizes:'any',type:'image/svg+xml'}]};
